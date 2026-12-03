@@ -140,3 +140,15 @@ tools/                      词表与示例的构建脚本（只用标准库）
 ## 九、License
 
 MIT。词典数据来自 ECDICT（MIT），版权归原作者。
+
+## 相关项目
+
+同系列的独立小工具，每个都能单独用：
+
+| 项目 | 干什么 |
+| --- | --- |
+| [lemma-lookup](https://github.com/MJJ01282007/lemma-lookup) | 英文查词与词形还原，内置 4.3 万条词形表 |
+| [doc-text-kit](https://github.com/MJJ01282007/doc-text-kit) | PDF/图片取字：文本层解析 + Windows OCR + 清洗 + 批量 |
+| [text-verify](https://github.com/MJJ01282007/text-verify) | OCR/转录结果与原文逐词比对，标出漏/多/错/拆合 |
+
+本项目的定位：双语平行阅读器：逐句对齐、查词、测试（桌面 + 网页）。
