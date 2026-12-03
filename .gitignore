@@ -1,0 +1,25 @@
+# 构建产物 / 二进制
+dist/
+_build/
+*.exe
+*.apk
+*.idsig
+*.aab
+
+# 题库与个人数据
+web/data.js.bak
+*.db
+*.db-journal
+
+# OCR 模型
+tessdata/
+*.traineddata
+
+# Python
+__pycache__/
+*.py[cod]
+
+# 系统
+.DS_Store
+Thumbs.db
+*.log

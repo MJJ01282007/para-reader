@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=5">
+<meta name="theme-color" content="#0b0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>四级精读</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="dot" id="netDot"></span>四级精读<small>CET-4 Reader</small><small id="buildTag" style="opacity:.6;margin-left:6px"></small></div>
+    <div class="spacer"></div>
+    <nav class="rail" id="rail">
+      <button data-view="lib" class="on">题库</button>
+      <button data-view="read">阅读</button>
+      <button data-view="import">导入</button>
+      <button data-view="vocab">生词</button>
+      <button data-view="set">设置</button>
+    </nav>
+  </header>
+
+  <!-- ================= 题库 ================= -->
+  <section id="v-lib">
+    <div class="card">
+      <h3>选择试卷</h3>
+      <div class="row" style="margin-bottom:12px">
+        <div class="field"><select id="selYear"></select></div>
+        <div class="field"><select id="selMonth"></select></div>
+        <div class="field"><select id="selSet"></select></div>
+      </div>
+      <div class="hint" id="libInfo"></div>
+    </div>
+
+    <div class="card">
+      <h3>本篇四篇阅读</h3>
+      <div class="paper-grid" id="artList"></div>
+      <div class="hint">按题型分：选词填空 / 长篇阅读 / 仔细阅读第一篇 / 仔细阅读第二篇。点任意一篇单独精读。</div>
+    </div>
+
+    <div class="card" id="myImportCard" style="display:none">
+      <h3>我导入的文章</h3>
+      <div class="paper-grid" id="myList"></div>
+    </div>
+  </section>
+
+  <!-- ================= 阅读 ================= -->
+  <section id="v-read" style="display:none">
+    <div class="reader-tools" id="tools">
+      <button class="chip on" id="modeBtn">中英对照</button>
+      <button class="chip" id="layoutBtn">分栏对照</button>
+      <button class="chip" id="fontDown">A－</button>
+      <button class="chip" id="fontUp">A＋</button>
+      <button class="chip" id="verifyBtn">校验原文</button>
+      <button class="chip" id="transBtn">逐句翻译</button>
+      <button class="chip" id="cardBtn" style="display:none">单词卡</button>
+    </div>
+    <div class="reader" id="reader">
+      <div class="empty">还没有打开文章<br>先到「题库」里选一篇</div>
+    </div>
+  </section>
+
+  <!-- ================= 导入 ================= -->
+  <section id="v-import" style="display:none">
+    <div class="card">
+      <h3>导入 PDF / 拍照识别</h3>
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn primary" id="pickPdf">选择 PDF 文件</button>
+        <button class="btn" id="pickPhoto">拍照 / 选图片</button>
+        <input type="file" id="filePdf" accept="application/pdf,.pdf" hidden>
+        <input type="file" id="fileImg" accept="image/*" capture="environment" hidden>
+      </div>
+      <div class="hint" id="impHint">手机 APP 内置离线 OCR（Tesseract），不联网也能识别拍照和扫描版 PDF；电脑端用本机 Windows OCR。只有你手动切到「联网识别」才会走大模型。</div>
+      <div class="row" style="margin-top:10px">
+        <span class="hint" style="margin:0">识别引擎：</span>
+        <select id="ocrMode" style="max-width:210px">
+          <option value="auto">自动（优先本机离线）</option>
+          <option value="offline">只用本机离线</option>
+          <option value="online">联网视觉模型</option>
+        </select>
+        <span class="pill" id="ocrTag">检测中…</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>文本预览 / 手动编辑</h3>
+      <div class="hint" style="margin:0 0 10px">识别完先在这里清理：删掉混进正文的题干、选项、页眉页码，改掉字母错认和换行错乱。确认后再点「保存并开始精读」。</div>
+      <textarea id="impText" placeholder="OCR 结果会出现在这里，也可以直接粘贴英文原文…"></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" id="impSave">保存并开始精读</button>
+        <button class="btn ghost" id="impClear">清空</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 生词 ================= -->
+  <section id="v-vocab" style="display:none">
+    <div class="card">
+      <h3>本地生词本</h3>
+      <div class="row" style="margin-bottom:6px">
+        <button class="btn sm" id="vocabCopy">复制全部</button>
+        <button class="btn sm" id="vocabExport">导出 TXT</button>
+        <button class="btn sm danger" id="vocabClear">清空</button>
+      </div>
+      <div id="vocabList"><div class="empty">还没有生词<br>阅读时点单词，卡片里点「加入生词本」</div></div>
+    </div>
+  </section>
+
+  <!-- ================= 设置 ================= -->
+  <section id="v-set" style="display:none">
+    <div class="card">
+      <h3>免费公共接口（推荐，零 token）</h3>
+      <div class="set-item">
+        <div><div class="t">逐句翻译 · 有道（优先）</div>
+          <div class="d">有道公开翻译接口，国内直连、免费、无需 Key。失败才依次退到谷歌公共端点、MyMemory，最后才是大模型（需另外开启）。</div></div>
+        <div class="switch on" id="swFreeTrans"></div>
+      </div>
+      <div class="set-item">
+        <div><div class="t">查词 · 有道 / 金山（国内可直连）</div>
+          <div class="d">音标与词性取有道、金山（dictionaryapi.dev 在国内常连不上，只作最后兜底）；本地 5.7 万词库优先，命中就不联网。</div></div>
+        <div class="switch on" id="swFreeDict"></div>
+      </div>
+      <div class="hint">调用第三方接口时，你查询的文本会提交给对应服务商。</div>
+    </div>
+
+    <div class="card">
+      <h3>DeepSeek 备用（默认关闭）</h3>
+      <div class="set-item">
+        <div><div class="t">启用大模型兜底</div>
+          <div class="d">只在免费接口失败、或你手动点「用大模型翻译」时才调用。绝不后台自动跑。</div></div>
+        <div class="switch" id="swLLM"></div>
+      </div>
+      <div style="margin-top:12px">
+        <div class="hint" style="margin:0 0 6px">接口地址</div>
+        <input type="text" id="llmBase" placeholder="https://api.deepseek.com">
+        <div class="hint" style="margin:12px 0 6px">API Key</div>
+        <input type="password" id="llmKey" placeholder="sk-...">
+        <div class="hint" style="margin:12px 0 6px">模型</div>
+        <input type="text" id="llmModel" placeholder="deepseek-chat">
+        <div class="row" style="margin-top:14px">
+          <button class="btn primary" id="btnTest">一键连通检测</button>
+        <button class="btn" id="diagCopy">复制诊断信息</button>
+          <button class="btn ghost" id="btnSaveLLM">保存</button>
+        </div>
+        <div id="testOut" class="hint"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>其它</h3>
+      <div class="set-item">
+        <div><div class="t">字号</div><div class="d">也可以用双指缩放 / Ctrl+滚轮</div></div>
+        <div class="row" style="flex:0 0 auto">
+          <button class="btn sm" id="setFontDown">A－</button>
+          <button class="btn sm" id="setFontUp">A＋</button>
+        </div>
+      </div>
+      <div class="set-item">
+        <div><div class="t">数据都在这台设备上</div>
+          <div class="d">题库与词典内置在程序里；生词、我的导入、译文缓存只存在本机浏览器存储，不同设备互不传输。</div></div>
+        <span class="pill">本地存储</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="tabbar" id="tabbar">
+  <button data-view="lib" class="on"><i>▦</i>题库</button>
+  <button data-view="read"><i>▤</i>阅读</button>
+  <button data-view="import"><i>＋</i>导入</button>
+  <button data-view="vocab"><i>★</i>生词</button>
+  <button data-view="set"><i>⚙</i>设置</button>
+</nav>
+
+<div class="sheet-mask" id="mask"></div>
+<div class="sheet" id="sheet">
+  <button class="close" id="sheetClose">✕</button>
+  <div class="w-head">
+    <div class="w-word" id="swWord">word</div>
+    <div class="w-ph" id="swPh"></div>
+    <div id="swBadge"></div>
+  </div>
+  <div class="w-body" id="swBody"></div>
+  <div class="w-actions">
+    <button class="btn primary" id="swAdd">加入生词本</button>
+    <button class="btn ghost" id="swNet">联网查词</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov">
+  <div class="ov-box">
+    <div class="spinner"></div>
+    <div class="ov-msg" id="ovMsg">处理中…</div>
+    <button class="btn sm" id="ovCancel">取消请求</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="dict.js"></script>
+<script src="data.js"></script>
+<script src="answers.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
