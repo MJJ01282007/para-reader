@@ -1,7 +1,7 @@
 {
-  "name": "四级精读",
-  "short_name": "四级精读",
-  "description": "四级真题精读：中英对照、划词查词、本地生词本",
+  "name": "para-reader · 双语平行阅读器",
+  "short_name": "para-reader",
+  "description": "双语平行阅读器：原文译文并排、划词查词、本地生词本",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",

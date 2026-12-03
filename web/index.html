@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0f14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>四级精读</title>
+<title>para-reader · 双语平行阅读器</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
@@ -14,10 +14,10 @@
 <body>
 <div class="app">
   <header class="topbar">
-    <div class="brand"><span class="dot" id="netDot"></span>四级精读<small>CET-4 Reader</small><small id="buildTag" style="opacity:.6;margin-left:6px"></small></div>
+    <div class="brand"><span class="dot" id="netDot"></span>para-reader<small>双语平行阅读器</small><small id="buildTag" style="opacity:.6;margin-left:6px"></small></div>
     <div class="spacer"></div>
     <nav class="rail" id="rail">
-      <button data-view="lib" class="on">题库</button>
+      <button data-view="lib" class="on">文章</button>
       <button data-view="read">阅读</button>
       <button data-view="import">导入</button>
       <button data-view="vocab">生词</button>
@@ -28,7 +28,7 @@
   <!-- ================= 题库 ================= -->
   <section id="v-lib">
     <div class="card">
-      <h3>选择试卷</h3>
+      <h3>选择文章</h3>
       <div class="row" style="margin-bottom:12px">
         <div class="field"><select id="selYear"></select></div>
         <div class="field"><select id="selMonth"></select></div>
@@ -38,9 +38,9 @@
     </div>
 
     <div class="card">
-      <h3>本篇四篇阅读</h3>
+      <h3>本篇文章</h3>
       <div class="paper-grid" id="artList"></div>
-      <div class="hint">按题型分：选词填空 / 长篇阅读 / 仔细阅读第一篇 / 仔细阅读第二篇。点任意一篇单独精读。</div>
+      <div class="hint">按分节浏览，点任意一篇单独精读。</div>
     </div>
 
     <div class="card" id="myImportCard" style="display:none">
@@ -61,7 +61,7 @@
       <button class="chip" id="cardBtn" style="display:none">单词卡</button>
     </div>
     <div class="reader" id="reader">
-      <div class="empty">还没有打开文章<br>先到「题库」里选一篇</div>
+      <div class="empty">还没有打开文章<br>先到「文章」里选一篇</div>
     </div>
   </section>
 
@@ -170,7 +170,7 @@
 </div>
 
 <nav class="tabbar" id="tabbar">
-  <button data-view="lib" class="on"><i>▦</i>题库</button>
+  <button data-view="lib" class="on"><i>▦</i>文章</button>
   <button data-view="read"><i>▤</i>阅读</button>
   <button data-view="import"><i>＋</i>导入</button>
   <button data-view="vocab"><i>★</i>生词</button>

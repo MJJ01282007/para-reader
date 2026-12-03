@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title CET-4 Reader (desktop)
+title para-reader - 双语平行阅读器
 cd /d "%~dp0desktop"
 
 python -c "import pymupdf" 2>nul
@@ -16,6 +16,6 @@ if errorlevel 1 (
   )
 )
 
-echo [2/2] starting local server and opening window ...
+echo [2/2] starting para-reader local server ...
 start "" pythonw "%~dp0desktop\server.py"
 exit /b 0

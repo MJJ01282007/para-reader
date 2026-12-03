@@ -129,7 +129,7 @@ def verify_against_corpus(text):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "C4Reader/2.0"
+    server_version = "para-reader/2.0"
 
     def log_message(self, *a):
         pass
@@ -434,7 +434,7 @@ def main():
         PORT = find_port(PORT)
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     url = "http://127.0.0.1:%d/" % PORT
-    print("四级精读 · 桌面端")
+    print("para-reader · 双语平行阅读器（桌面端）")
     print("本地地址:", url)
     if not dev:
         threading.Timer(0.6, lambda: open_window(url)).start()

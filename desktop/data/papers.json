@@ -1,1 +1,24 @@
-{"papers":[]}
+{
+  "papers": [
+    {
+      "label": "示例 · 散步的安静力量",
+      "year": 2025,
+      "month": 1,
+      "set": 1,
+      "dupOf": null,
+      "sections": [
+        {
+          "id": "example-0",
+          "kind": "careful",
+          "name": "精读 (示例)",
+          "title": "The Quiet Power of Walking",
+          "text": "Most of us treat walking as the empty space between one place and another: the short trip to the bus stop, the corridor between meetings, the last few blocks home. We rarely count it as time well spent. Yet walking is one of the few activities that ask nothing of us except that we keep moving.\n\nA walk slows the world down. At three miles an hour, a street stops being a blur of shopfronts and becomes a series of small events: a cat asleep on a warm car bonnet, a child arguing with a scooter, the smell of bread from a side door. Thoughts arrive at the same pace. Problems that felt tangled at a desk often untangle themselves after twenty minutes outdoors, not because we have solved them but because we have stopped staring at them.\n\nThere is nothing mystical about this. Walking is rhythmic, it is low-effort, and it leaves just enough attention free for the mind to wander. That is probably why so many writers and scientists have insisted on a daily walk: not as exercise, but as a way of thinking with the whole body. You do not need a plan, a route, or a destination. You only need to go out and let the road do the rest.",
+          "sentences": [],
+          "bank": {},
+          "blanks": [],
+          "statements": null
+        }
+      ]
+    }
+  ]
+}

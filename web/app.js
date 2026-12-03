@@ -1,4 +1,4 @@
-/* 四级精读 · 前端主逻辑（桌面端与手机端共用） */
+/* para-reader · 前端主逻辑（桌面端与手机端共用） */
 (() => {
 'use strict';
 
@@ -14,7 +14,7 @@ const BUILD_VER = 'v16 · 2025-10-20';
 try {
   const _bt0 = document.getElementById('buildTag');
   if (_bt0) _bt0.textContent = BUILD_VER;
-  document.title = '四级精读 ' + BUILD_VER.split(' ·')[0];
+  document.title = 'para-reader · 双语平行阅读器 ' + BUILD_VER.split(' ·')[0];
 } catch (e) {}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -50,7 +50,7 @@ let SET = store.settings;
 const DICT = new Map((window.CET4_DICT || []).map(r => [r[0], r]));
 const LEMMA = window.CET4_LEMMA || {};
 const LV_TEXT = {
-  other: '常用', cet4: '四级', cet6: '六级', ky: '考研', gk: '高考', zk: '中考' };
+  other: '常用', cet4: '高频', cet6: '进阶', ky: '进阶', gk: '基础', zk: '基础' };
 
 function lookupOne(w) {
   const cands = [w];
@@ -566,7 +566,7 @@ function paintCard(info) {
   $('#swWord').textContent = info.word + (info.changed ? `（${info.form}）` : '');
   $('#swPh').textContent = info.phonetic ? '美 ' + info.phonetic : '';
   const badge = [];
-  if (info.high) badge.push('<span class="pill hi">四级高频</span>');
+  if (info.high) badge.push('<span class="pill hi">高频</span>');
   else if (info.level && LV_TEXT[info.level]) badge.push(`<span class="pill">${LV_TEXT[info.level]}</span>`);
   if (info.src === 'net') badge.push('<span class="pill">联网</span>');
   $('#swBadge').innerHTML = badge.join(' ');
@@ -895,7 +895,7 @@ $('#verifyBtn').onclick = async () => {
     const ok = confirm(`本次校验要把约 ${text.length} 字符（≈${est} tokens）发给大模型。\n\n继续吗？`);
     if (!ok) { toast('已取消'); return; }
   }
-  busy(true, '正在比对题库原文…');
+  busy(true, '正在比对参考原文…');
   try {
     let report = null;
     if (SERVER) {
@@ -907,14 +907,14 @@ $('#verifyBtn').onclick = async () => {
       return;
     }
     if (SET.llm && SET.llmKey) {
-      ov.msg.textContent = '本地题库没找到，改用大模型联网校对…';
+      ov.msg.textContent = '本地参考库没找到，改用大模型联网校对…';
       report = await llmVerify(text);
       busy(false);
       renderReport(report);
       return;
     }
     busy(false);
-    toast('内置题库里没有这篇的原文可比对（导入的文章通常如此）。可到设置里开启大模型兜底，或直接人工校对。', 4200);
+    toast('内置参考库里没有这篇的原文可比对（导入的文章通常如此）。可到设置里开启大模型兜底，或直接人工校对。', 4200);
   } catch (e) {
     busy(false);
     if (e.name !== 'AbortError') toast('校验失败：' + e.message, 3600);
@@ -934,13 +934,13 @@ function renderReport(rep) {
       <span><span class="wr">${esc(c.wrong || '')}</span> → <span class="ri">${esc(c.right || '')}</span>
       ${c.reason ? `<div class="why">${esc(c.reason)}</div>` : ''}</span>
     </label>`).join('') || '<div class="corr">没有发现明显差异</div>';
-  div.innerHTML = `<h4>校验报告 · ${esc(rep.source || '内置题库')}</h4>
+  div.innerHTML = `<h4>校验报告 · ${esc(rep.source || '内置参考库')}</h4>
     ${items}
     <div class="row" style="margin-top:12px">
       <button class="btn sm primary" id="applyCorr">应用勾选项</button>
       <button class="btn sm ghost" id="closeRep">收起</button>
     </div>
-    <div class="hint">网络或题库提供的原文本身也可能有错，修正建议仅供参考，请自行甄别。</div>`;
+    <div class="hint">网络或参考库提供的原文本身也可能有错，修正建议仅供参考，请自行甄别。</div>`;
   box.insertBefore(div, box.firstChild);
   $('#closeRep').onclick = () => div.remove();
   $('#applyCorr').onclick = () => {
@@ -986,7 +986,7 @@ async function llmChat(messages, { json = false } = {}) {
 
 /* 用大模型批量补译（一次 10 句，要求返回 JSON 数组，条数必须对得上） */
 async function llmTranslateBatch(texts) {
-  const sys = '你是英语四级阅读翻译助手。把用户给的 JSON 数组里的每一句英文翻成通顺自然的中文，'
+  const sys = '你是双语平行阅读的翻译助手。把用户给的 JSON 数组里的每一句原文翻成通顺自然的目标语言，'
     + '贴合四六级阅读语境，长句可合理拆分但不要合并句号。'
     + '只输出 JSON：{"zh":["第1句译文","第2句译文", …]}，条数必须与输入完全一致，不要解释。';
   const out = await llmChat([
@@ -1003,7 +1003,7 @@ async function llmTranslateBatch(texts) {
 }
 
 async function llmVerify(text) {
-  const sys = '你是英语四级真题校对助手。比对用户文本与公开真题原文，只输出 JSON：'
+  const sys = '你是原文校对助手。比对用户文本与参考原文，只输出 JSON：'
     + '{"found":true/false,"source":"","corrections":[{"wrong":"","right":"","reason":""}]}。'
     + '找不到原文必须 found=false，不得编造。';
   const out = await llmChat([{ role: 'system', content: sys }, { role: 'user', content: text.slice(0, 6000) }], { json: true });
@@ -1099,7 +1099,7 @@ $('#btnTest').onclick = async () => {
       const t = Date.now();
       const r = await fetch('/api/health', { cache: 'no-store' });
       const j = await r.json();
-      line(true, `本机服务正常（${Date.now() - t} ms）`, `题库 ${j.papers} 套 · OCR ${j.ocr ? '可用' : '不可用'}`);
+      line(true, `本机服务正常（${Date.now() - t} ms）`, `文章 ${j.papers} 篇 · OCR ${j.ocr ? '可用' : '不可用'}`);
     } catch (e) {
       line(false, '本机服务不可达', '请用桌面启动器打开，别直接拖 index.html 进浏览器');
       return;
@@ -1158,7 +1158,7 @@ function renderVocab() {
   box.innerHTML = list.map((v, i) => `<div class="list-item">
       <div style="flex:1;min-width:0">
         <div class="lw">${esc(v.word)} <span class="lp">${esc(v.ph || '')}</span>
-          ${v.high ? '<span class="pill hi">四级高频</span>' : ''}</div>
+          ${v.high ? '<span class="pill hi">高频</span>' : ''}</div>
         <div class="lc">${esc((v.cn || '').replace(/\n/g, ' '))}</div>
         ${v.ctx ? `<div class="lctx">“…${esc(v.ctx)}”</div>` : ''}
       </div>
@@ -1183,10 +1183,10 @@ $('#vocabCopy').onclick = async () => {
 };
 function vocabTxt() {
   const list = store.vocab;
-  const head = `四级精读 · 生词本  (${new Date().toLocaleDateString()})  共 ${list.length} 词\r\n\r\n`;
+  const head = `para-reader · 生词本  (${new Date().toLocaleDateString()})  共 ${list.length} 词\r\n\r\n`;
   return head + list.map((v, i) => {
     const lines = [`${i + 1}. ${v.word}${v.ph ? '  /' + v.ph + '/' : ''}`
-      + `  ${v.high ? '[四级高频]' : ''}`];
+      + `  ${v.high ? '[高频]' : ''}`];
     if (v.pos) lines.push('   词性：' + v.pos);
     if (v.cn) lines.push('   释义：' + (v.cn || '').replace(/\s+/g, ' '));
     if (v.ctx) lines.push('   原句：' + v.ctx);
@@ -1198,7 +1198,7 @@ $('#vocabExport').onclick = async () => {
   const list = store.vocab;
   if (!list.length) { toast('生词本是空的'); return; }
   const txt = vocabTxt();
-  const name = 'CET4生词本_' + new Date().toISOString().slice(0, 10) + '.txt';
+  const name = 'para-reader生词本_' + new Date().toISOString().slice(0, 10) + '.txt';
   try {
     const blob = new Blob(['\ufeff' + txt], { type: 'text/plain;charset=utf-8' });
     const a = document.createElement('a');
@@ -1386,7 +1386,7 @@ async function ocrVision(b64) {
   const ctl = newCtl();
   const msg = await llmChat([
     { role: 'system', content: '你是 OCR 引擎。只输出图片里的英文原文，逐段输出，不要翻译、不要解释、不要加任何标注。' },
-    { role: 'user', content: [{ type: 'text', text: '提取这张试卷图片里的英文阅读原文。' },
+    { role: 'user', content: [{ type: 'text', text: '提取这张图片里的原文。' },
       { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + b64 } }] },
   ], { ctl, temp: 0 });
   return (msg || '').trim();
